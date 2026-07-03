@@ -6,9 +6,10 @@ use App\Core\Exceptions\DomainException;
 use App\Domains\User\DTOs\LoginUserDTO;
 use App\Domains\User\Interfaces\UserRepositoryInterface;
 use App\Domains\User\Models\User;
+use App\Shared\Actions\BaseAction;
 use Illuminate\Support\Facades\Hash;
 
-class LoginUserAction
+class LoginUserAction extends BaseAction
 {
     public function __construct(
         protected UserRepositoryInterface $users

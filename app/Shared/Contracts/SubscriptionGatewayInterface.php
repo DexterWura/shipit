@@ -4,7 +4,11 @@ namespace App\Shared\Contracts;
 
 use App\Domains\User\Models\User;
 
-interface PaymentGatewayInterface
+/**
+ * Subscription billing gateway (Cashier/Stripe subscriptions).
+ * Separate from one-off payment processors (Stripe/Paynow/Pesepay).
+ */
+interface SubscriptionGatewayInterface
 {
     public function createCustomer(User $user, array $options = []): string;
 

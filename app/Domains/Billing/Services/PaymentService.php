@@ -39,10 +39,14 @@ class PaymentService
         return $response;
     }
 
-    public function refreshStatus(string $reference): Payment
+    public function refreshStatus(string $reference, ?int $userId = null): Payment
     {
         $payment = Payment::query()->where('reference', $reference)->first()
             ?? throw new DomainException('Payment not found.', 404);
+
+        if ($userId !== null && $payment->user_id !== null && $payment->user_id !== $userId) {
+            throw new DomainException('Payment not found.', 404);
+        }
 
         $status = $this->manager->driver($payment->gateway)
             ->checkStatus($payment->reference, $payment->poll_url);

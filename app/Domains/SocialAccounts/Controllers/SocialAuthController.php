@@ -6,14 +6,13 @@ use App\Core\Exceptions\DomainException;
 use App\Domains\SocialAccounts\Actions\HandleSocialLoginAction;
 use App\Domains\SocialAccounts\Enums\SocialProvider;
 use App\Domains\User\Resources\UserResource;
-use App\Shared\Helpers\ApiResponse;
+use App\Shared\Controllers\BaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Controller;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
-class SocialAuthController extends Controller
+class SocialAuthController extends BaseController
 {
     public function redirect(string $provider): JsonResponse|RedirectResponse
     {
@@ -25,7 +24,7 @@ class SocialAuthController extends Controller
             ->getTargetUrl();
 
         if (request()->wantsJson()) {
-            return ApiResponse::success(['redirect_url' => $url]);
+            return $this->success(['redirect_url' => $url]);
         }
 
         return redirect()->away($url);
@@ -43,7 +42,7 @@ class SocialAuthController extends Controller
 
         $result = $action->execute($social, $oauthUser);
 
-        return ApiResponse::success([
+        return $this->success([
             'user' => new UserResource($result['user']),
             'token' => $result['token'],
         ], 'Authenticated successfully.');

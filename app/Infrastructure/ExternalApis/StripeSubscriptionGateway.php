@@ -4,9 +4,9 @@ namespace App\Infrastructure\ExternalApis;
 
 use App\Domains\Subscription\Enums\SubscriptionPlan;
 use App\Domains\User\Models\User;
-use App\Shared\Contracts\PaymentGatewayInterface;
+use App\Shared\Contracts\SubscriptionGatewayInterface;
 
-class StripePaymentGateway implements PaymentGatewayInterface
+class StripeSubscriptionGateway implements SubscriptionGatewayInterface
 {
     public function createCustomer(User $user, array $options = []): string
     {

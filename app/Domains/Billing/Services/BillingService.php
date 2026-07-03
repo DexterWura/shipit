@@ -2,15 +2,16 @@
 
 namespace App\Domains\Billing\Services;
 
+use App\Core\Exceptions\DomainException;
 use App\Domains\Subscription\Enums\SubscriptionPlan;
 use App\Domains\User\Models\User;
-use App\Infrastructure\ExternalApis\StripePaymentGateway;
-use App\Shared\Contracts\PaymentGatewayInterface;
+use App\Infrastructure\ExternalApis\StripeSubscriptionGateway;
+use App\Shared\Contracts\SubscriptionGatewayInterface;
 
 class BillingService
 {
     public function __construct(
-        protected PaymentGatewayInterface $gateway
+        protected SubscriptionGatewayInterface $gateway
     ) {}
 
     public function checkout(User $user, SubscriptionPlan $plan): string
@@ -18,7 +19,7 @@ class BillingService
         $priceId = $plan->stripePriceId();
 
         if (! $priceId) {
-            throw new \App\Core\Exceptions\DomainException('This plan does not require checkout.', 400);
+            throw new DomainException('This plan does not require checkout.', 400);
         }
 
         return $this->gateway->createCheckoutSession($user, $priceId);
@@ -41,7 +42,7 @@ class BillingService
 
     public function swap(User $user, SubscriptionPlan $plan): void
     {
-        if ($this->gateway instanceof StripePaymentGateway) {
+        if ($this->gateway instanceof StripeSubscriptionGateway) {
             $this->gateway->swapPlan($user, $plan);
         }
     }

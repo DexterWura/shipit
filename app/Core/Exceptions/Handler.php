@@ -4,6 +4,7 @@ namespace App\Core\Exceptions;
 
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
@@ -18,29 +19,31 @@ class Handler extends ExceptionHandler
 
     public function register(): void
     {
-        $this->renderable(function (DomainException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $e->statusCode());
+        $this->renderable(function (DomainException $e, Request $request) {
+            if ($this->shouldReturnJson($request)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], $e->statusCode());
+            }
         });
     }
 
     protected function unauthenticated($request, AuthenticationException $exception)
     {
-        if ($request->expectsJson()) {
+        if ($this->shouldReturnJson($request)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthenticated.',
             ], 401);
         }
 
-        return redirect()->guest(route('login'));
+        return redirect()->guest('/');
     }
 
     public function render($request, Throwable $e)
     {
-        if ($request->expectsJson()) {
+        if ($this->shouldReturnJson($request)) {
             if ($e instanceof ValidationException) {
                 return response()->json([
                     'success' => false,
@@ -58,5 +61,10 @@ class Handler extends ExceptionHandler
         }
 
         return parent::render($request, $e);
+    }
+
+    protected function shouldReturnJson(Request $request): bool
+    {
+        return $request->expectsJson() || $request->is('api/*');
     }
 }

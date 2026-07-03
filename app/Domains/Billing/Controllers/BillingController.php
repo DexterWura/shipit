@@ -6,12 +6,11 @@ use App\Domains\Billing\Requests\CheckoutRequest;
 use App\Domains\Billing\Services\BillingService;
 use App\Domains\Subscription\Enums\SubscriptionPlan;
 use App\Domains\Subscription\Resources\SubscriptionResource;
-use App\Shared\Helpers\ApiResponse;
+use App\Shared\Controllers\BaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 
-class BillingController extends Controller
+class BillingController extends BaseController
 {
     public function __construct(
         protected BillingService $billing
@@ -22,12 +21,12 @@ class BillingController extends Controller
         $plan = SubscriptionPlan::from($request->validated('plan'));
         $url = $this->billing->checkout($request->user(), $plan);
 
-        return ApiResponse::success(['checkout_url' => $url]);
+        return $this->success(['checkout_url' => $url]);
     }
 
     public function portal(Request $request): JsonResponse
     {
-        return ApiResponse::success([
+        return $this->success([
             'portal_url' => $this->billing->portalUrl($request->user()),
         ]);
     }
@@ -36,7 +35,7 @@ class BillingController extends Controller
     {
         $subscription = $request->user()->subscription('default');
 
-        return ApiResponse::success([
+        return $this->success([
             'subscription' => $subscription ? new SubscriptionResource($subscription) : null,
         ]);
     }
@@ -45,13 +44,13 @@ class BillingController extends Controller
     {
         $this->billing->cancel($request->user());
 
-        return ApiResponse::success(message: 'Subscription cancelled.');
+        return $this->success(message: 'Subscription cancelled.');
     }
 
     public function resume(Request $request): JsonResponse
     {
         $this->billing->resume($request->user());
 
-        return ApiResponse::success(message: 'Subscription resumed.');
+        return $this->success(message: 'Subscription resumed.');
     }
 }

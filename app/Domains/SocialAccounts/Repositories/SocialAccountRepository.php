@@ -4,10 +4,14 @@ namespace App\Domains\SocialAccounts\Repositories;
 
 use App\Domains\SocialAccounts\Interfaces\SocialAccountRepositoryInterface;
 use App\Domains\SocialAccounts\Models\SocialAccount;
+use App\Shared\Repositories\BaseRepository;
 
-class SocialAccountRepository implements SocialAccountRepositoryInterface
+class SocialAccountRepository extends BaseRepository implements SocialAccountRepositoryInterface
 {
-    public function __construct(protected SocialAccount $model) {}
+    public function __construct(SocialAccount $model)
+    {
+        parent::__construct($model);
+    }
 
     public function findByProvider(string $provider, string $providerId): ?SocialAccount
     {

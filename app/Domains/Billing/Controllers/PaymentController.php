@@ -6,12 +6,11 @@ use App\Domains\Billing\DTOs\PaymentRequestDTO;
 use App\Domains\Billing\Enums\PaymentGateway;
 use App\Domains\Billing\Requests\InitiatePaymentRequest;
 use App\Domains\Billing\Services\PaymentService;
-use App\Shared\Helpers\ApiResponse;
+use App\Shared\Controllers\BaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 
-class PaymentController extends Controller
+class PaymentController extends BaseController
 {
     public function __construct(protected PaymentService $payments) {}
 
@@ -34,17 +33,17 @@ class PaymentController extends Controller
         $response = $this->payments->initiate($dto, $request->user()?->id);
 
         if (! $response->success) {
-            return ApiResponse::error($response->message ?? 'Payment failed.', 422, $response->toArray());
+            return $this->error($response->message ?? 'Payment failed.', 422, $response->toArray());
         }
 
-        return ApiResponse::success($response->toArray(), 'Payment initiated.');
+        return $this->success($response->toArray(), 'Payment initiated.');
     }
 
-    public function status(string $reference): JsonResponse
+    public function status(Request $request, string $reference): JsonResponse
     {
-        $payment = $this->payments->refreshStatus($reference);
+        $payment = $this->payments->refreshStatus($reference, $request->user()?->id);
 
-        return ApiResponse::success([
+        return $this->success([
             'reference' => $payment->reference,
             'gateway' => $payment->gateway->value,
             'status' => $payment->status->value,

@@ -18,6 +18,15 @@ class UserService
 
     public function updateProfile(User $user, array $data): User
     {
+        if (isset($data['email']) && $data['email'] !== $user->email) {
+            $data['email_verified_at'] = null;
+        }
+
         return $this->users->update($user, $data);
+    }
+
+    public function changePassword(User $user, string $password): User
+    {
+        return $this->users->update($user, ['password' => $password]);
     }
 }

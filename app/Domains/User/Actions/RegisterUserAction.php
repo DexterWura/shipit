@@ -7,9 +7,10 @@ use App\Domains\User\DTOs\RegisterUserDTO;
 use App\Domains\User\Events\UserRegistered;
 use App\Domains\User\Interfaces\UserRepositoryInterface;
 use App\Domains\User\Models\User;
+use App\Shared\Actions\BaseAction;
 use Illuminate\Support\Facades\Hash;
 
-class RegisterUserAction
+class RegisterUserAction extends BaseAction
 {
     public function __construct(
         protected UserRepositoryInterface $users

@@ -5,8 +5,8 @@ namespace App\Domains\Billing\Providers;
 use App\Domains\Billing\Services\BillingService;
 use App\Domains\Billing\Services\PaymentManager;
 use App\Domains\Billing\Services\PaymentService;
-use App\Infrastructure\ExternalApis\StripePaymentGateway;
-use App\Shared\Contracts\PaymentGatewayInterface;
+use App\Infrastructure\ExternalApis\StripeSubscriptionGateway;
+use App\Shared\Contracts\SubscriptionGatewayInterface;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,7 +14,7 @@ class BillingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(PaymentGatewayInterface::class, StripePaymentGateway::class);
+        $this->app->bind(SubscriptionGatewayInterface::class, StripeSubscriptionGateway::class);
         $this->app->singleton(BillingService::class);
 
         $this->app->singleton(PaymentManager::class, fn ($app) => new PaymentManager($app));
