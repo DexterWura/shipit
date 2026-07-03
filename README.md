@@ -1,6 +1,6 @@
 # Shipit — Production Laravel Boilerplate
 
-A secure, domain-driven Laravel 12 foundation you can clone and build any app on top of. Auth, payments, subscriptions, and Google sign-in are wired in — your job is to add domains and ship.
+A secure, domain-driven Laravel 13 foundation you can clone and build any app on top of. Auth, payments, subscriptions, and Google sign-in are wired in — your job is to add domains and ship.
 
 Visit `/` when running to see the built-in documentation UI.
 
@@ -16,7 +16,7 @@ Visit `/` when running to see the built-in documentation UI.
 
 | Layer | Choice |
 |-------|--------|
-| Framework | Laravel 12 |
+| Framework | Laravel 13 |
 | Auth | Sanctum (API tokens) |
 | OAuth | Socialite (Google) |
 | Subscriptions | Cashier (Stripe) |
@@ -25,7 +25,7 @@ Visit `/` when running to see the built-in documentation UI.
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.3+
 - Composer
 - SQLite, MySQL, or PostgreSQL
 
@@ -48,7 +48,7 @@ Open [http://localhost:8000](http://localhost:8000).
 ### 2. Or merge into a fresh Laravel project
 
 ```bash
-composer create-project laravel/laravel my-app
+composer create-project laravel/laravel:^13.0 my-app
 # Copy app/, config/, database/, routes/, resources/, bootstrap/, stubs/ into my-app
 composer require laravel/sanctum laravel/cashier laravel/socialite
 ```
@@ -194,6 +194,23 @@ After `php artisan migrate --seed`:
 
 - Email: `test@example.com`
 - Password: `password`
+
+## Upgrading from Laravel 12
+
+Laravel 13 requires **PHP 8.3+**. Update `composer.json` dependencies and run:
+
+```bash
+composer update laravel/framework --with-all-dependencies
+php artisan migrate
+```
+
+Key changes in this boilerplate for Laravel 13:
+
+- `PreventRequestForgery` middleware (replaces `VerifyCsrfToken`) in `config/sanctum.php`
+- `config/cache.php` with `serializable_classes => false` for hardened cache security
+- PHPUnit 12 and Laravel Tinker 3
+
+See the [official Laravel 13 upgrade guide](https://laravel.com/docs/13.x/upgrade) for full details.
 
 ## Production checklist
 

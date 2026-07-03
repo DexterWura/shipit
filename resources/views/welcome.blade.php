@@ -144,7 +144,7 @@
 
     <header>
         <div class="wrap">
-            <span class="badge"><span class="pulse"></span> Laravel 12 &middot; Domain-Driven Boilerplate</span>
+            <span class="badge"><span class="pulse"></span> Laravel 13 &middot; Domain-Driven Boilerplate</span>
             <h1>Ship production apps<br><span class="grad">without the boilerplate.</span></h1>
             <p>A stable, domain-driven Laravel starter with rock-solid auth, Google sign-in, and multi-gateway payments &mdash; Stripe, Paynow &amp; Pesepay &mdash; ready out of the box.</p>
             <div class="cta">
@@ -174,7 +174,7 @@
         <div class="wrap">
             <span class="eyebrow">Quickstart</span>
             <h2>Get started in minutes</h2>
-            <p class="section-sub">Requires PHP 8.2+, Composer, and Node. Merge this <code>app/</code> structure into a fresh Laravel 12 install, then:</p>
+            <p class="section-sub">Requires PHP 8.3+, Composer, and Node. Merge this <code>app/</code> structure into a fresh Laravel 13 install, then:</p>
             <div class="steps">
                 <div class="step"><div class="n">1</div><div><h4>Install dependencies</h4>
 <pre><span class="c"># install PHP + JS packages</span>

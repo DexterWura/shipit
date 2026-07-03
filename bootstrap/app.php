@@ -24,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified' => \App\Core\Auth\Middleware\EnsureEmailIsVerified::class,
         ]);
 
-        if (env('FORCE_HTTPS', false)) {
+        if (config('boilerplate.security.force_https')) {
             $middleware->trustProxies(at: '*');
         }
     })
