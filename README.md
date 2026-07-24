@@ -27,7 +27,8 @@ Visit `/` when running to see the built-in documentation UI.
 
 - PHP 8.3+
 - Composer
-- SQLite, MySQL, or PostgreSQL
+- PDO plus the SQLite or MySQL extension
+- The PHP extensions listed by the installer preflight
 
 ## Quick start
 
@@ -37,13 +38,12 @@ Visit `/` when running to see the built-in documentation UI.
 git clone <your-repo-url> my-app
 cd my-app
 composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
 php artisan serve
 ```
 
-Open [http://localhost:8000](http://localhost:8000).
+Open [http://localhost:8000](http://localhost:8000). On the first request, Shipit redirects to `/install`. The installer creates the application key, configures SQLite or MySQL/MariaDB, runs all Laravel migrations, and creates the first verified user.
+
+To configure the project from the command line instead, copy `.env.example` to `.env`, generate an application key, set the database variables, and run `php artisan migrate`.
 
 ### 2. Or merge into a fresh Laravel project
 
@@ -52,6 +52,25 @@ composer create-project laravel/laravel:^13.0 my-app
 # Copy app/, config/, database/, routes/, resources/, bootstrap/, stubs/ into my-app
 composer require laravel/sanctum laravel/cashier laravel/socialite
 ```
+
+## First-run web installation
+
+Deploy the repository with Composer dependencies installed, then point the web server document root at the `public/` directory. Do not expose the repository root directly.
+
+The web-server user must be able to write:
+
+- The project root and `.env` when it already exists (required for atomic updates)
+- `bootstrap/cache/`
+- `storage/` and its subdirectories
+- `database/` when using SQLite
+
+Visit the deployed URL and follow the installer. Before accepting any configuration, the preflight checks PHP 8.3, required extensions, the selected PDO driver, and writable paths.
+
+For MySQL/MariaDB, the supplied account needs permission to connect to the server, execute `CREATE DATABASE`, and create tables in the selected database. The database name is limited to letters, numbers, and underscores. For SQLite, the installer always uses `database/database.sqlite`; it does not accept an arbitrary filesystem path.
+
+Shipit uses **Laravel migrations**, not Flyway. The installer runs `php artisan migrate --force` and does not run `DatabaseSeeder`, so the development test account is not created.
+
+When installation succeeds, Shipit writes `storage/app/installed`. Installer routes then return `404`; removing this marker is not a supported reset procedure. Back up `.env` and the database before deployment changes.
 
 ## Project structure
 
@@ -190,7 +209,7 @@ GitHub Actions runs Pint + PHPUnit on push/PR (`.github/workflows/tests.yml`).
 
 ### Default test user
 
-After `php artisan migrate --seed`:
+Only after manually running `php artisan migrate --seed` (the web installer never runs this seeder):
 
 - Email: `test@example.com`
 - Password: `password`
@@ -216,7 +235,7 @@ See the [official Laravel 13 upgrade guide](https://laravel.com/docs/13.x/upgrad
 
 - [ ] Set `APP_ENV=production`, `APP_DEBUG=false`
 - [ ] Set `FORCE_HTTPS=true`
-- [ ] Configure real database (not SQLite)
+- [ ] Prefer MySQL/MariaDB over SQLite for multi-server production deployments
 - [ ] Set `CORS_ALLOWED_ORIGINS` to your frontend domain
 - [ ] Add Stripe/Paynow/Pesepay live keys
 - [ ] Configure mail driver for verification & password reset

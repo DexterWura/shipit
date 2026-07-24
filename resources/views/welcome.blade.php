@@ -174,21 +174,16 @@
         <div class="wrap">
             <span class="eyebrow">Quickstart</span>
             <h2>Get started in minutes</h2>
-            <p class="section-sub">Requires PHP 8.3+, Composer, and Node. Merge this <code>app/</code> structure into a fresh Laravel 13 install, then:</p>
+            <p class="section-sub">Requires PHP 8.3+ and Composer. The first-run installer configures the environment and database for you.</p>
             <div class="steps">
                 <div class="step"><div class="n">1</div><div><h4>Install dependencies</h4>
-<pre><span class="c"># install PHP + JS packages</span>
-composer install
-npm install</pre></div></div>
-                <div class="step"><div class="n">2</div><div><h4>Configure environment</h4>
-<pre>cp .env.example .env
-php artisan key:generate
-<span class="c"># set DB, Google, Stripe, Paynow &amp; Pesepay keys in .env</span></pre></div></div>
-                <div class="step"><div class="n">3</div><div><h4>Run migrations</h4>
-<pre>php artisan migrate --seed</pre></div></div>
-                <div class="step"><div class="n">4</div><div><h4>Serve the app</h4>
-<pre>composer run dev  <span class="c"># server + queue + logs + vite</span>
+<pre>composer install</pre></div></div>
+                <div class="step"><div class="n">2</div><div><h4>Serve the app</h4>
+<pre>php artisan serve
 <span class="c"># then open</span> http://localhost:8000</pre></div></div>
+                <div class="step"><div class="n">3</div><div><h4>Complete setup</h4>
+<pre><span class="c"># /install creates .env, runs Laravel migrations,</span>
+<span class="c"># and creates your first verified account.</span></pre></div></div>
             </div>
         </div>
     </section>

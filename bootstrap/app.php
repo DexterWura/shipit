@@ -12,6 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->prepend([
+            \App\Domains\Install\Http\Middleware\EnsureApplicationKey::class,
+            \App\Domains\Install\Http\Middleware\EnsureApplicationIsInstalled::class,
+        ]);
+
         $middleware->api(prepend: [
             \App\Core\Http\Middleware\ForceJsonResponse::class,
         ]);
@@ -21,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
+            'installer.only' => \App\Domains\Install\Http\Middleware\EnsureApplicationIsNotInstalled::class,
             'verified' => \App\Core\Auth\Middleware\EnsureEmailIsVerified::class,
         ]);
 
@@ -29,6 +35,13 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->dontFlash([
+            'current_password',
+            'db_password',
+            'owner_password',
+            'owner_password_confirmation',
+            'password',
+            'password_confirmation',
+        ]);
     })
     ->create();

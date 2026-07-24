@@ -12,6 +12,7 @@ class DomainServiceProvider extends ServiceProvider
      * @var array<int, class-string<ServiceProvider>>
      */
     protected array $domains = [
+        \App\Domains\Install\Providers\InstallServiceProvider::class,
         \App\Domains\User\Providers\UserServiceProvider::class,
         \App\Domains\SocialAccounts\Providers\SocialAccountsServiceProvider::class,
         \App\Domains\Billing\Providers\BillingServiceProvider::class,
