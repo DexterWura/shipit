@@ -20,7 +20,7 @@ class Handler extends ExceptionHandler
     public function register(): void
     {
         $this->renderable(function (DomainException $e, Request $request) {
-            if ($this->shouldReturnJson($request)) {
+            if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'success' => false,
                     'message' => $e->getMessage(),
@@ -31,7 +31,7 @@ class Handler extends ExceptionHandler
 
     protected function unauthenticated($request, AuthenticationException $exception)
     {
-        if ($this->shouldReturnJson($request)) {
+        if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthenticated.',
@@ -43,7 +43,7 @@ class Handler extends ExceptionHandler
 
     public function render($request, Throwable $e)
     {
-        if ($this->shouldReturnJson($request)) {
+        if ($request->expectsJson() || $request->is('api/*')) {
             if ($e instanceof ValidationException) {
                 return response()->json([
                     'success' => false,
@@ -61,10 +61,5 @@ class Handler extends ExceptionHandler
         }
 
         return parent::render($request, $e);
-    }
-
-    protected function shouldReturnJson(Request $request): bool
-    {
-        return $request->expectsJson() || $request->is('api/*');
     }
 }
