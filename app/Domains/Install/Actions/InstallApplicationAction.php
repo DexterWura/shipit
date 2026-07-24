@@ -8,8 +8,6 @@ use App\Domains\Install\Services\DatabaseProvisioner;
 use App\Domains\Install\Services\EnvironmentWriter;
 use App\Domains\Install\Services\InstallationState;
 use App\Domains\Install\Services\PreflightService;
-use App\Domains\User\Actions\RegisterUserAction;
-use App\Domains\User\DTOs\RegisterUserDTO;
 use App\Domains\User\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -22,8 +20,7 @@ class InstallApplicationAction
         private readonly ApplicationKeyService $keys,
         private readonly PreflightService $preflight,
         private readonly EnvironmentWriter $environment,
-        private readonly DatabaseProvisioner $databases,
-        private readonly RegisterUserAction $registerUser
+        private readonly DatabaseProvisioner $databases
     ) {}
 
     public function execute(InstallDTO $data): void
@@ -121,12 +118,20 @@ class InstallApplicationAction
                 throw new RuntimeException('The database already contains a different user.');
             }
 
-            $owner = $this->registerUser->execute(RegisterUserDTO::fromArray([
+            // Create the owner directly — do not fire UserRegistered / verification
+            // mail during install (verification routes may be API-only, and the
+            // installer marks this account verified immediately).
+            User::query()->create([
                 'name' => $data->owner_name,
                 'email' => $data->owner_email,
-                'password' => $data->owner_password,
-            ]));
-        } elseif ($owner->name !== $data->owner_name || ! Hash::check($data->owner_password, $owner->password)) {
+                'password' => Hash::make($data->owner_password),
+                'email_verified_at' => now(),
+            ]);
+
+            return;
+        }
+
+        if ($owner->name !== $data->owner_name || ! Hash::check($data->owner_password, $owner->password)) {
             throw new RuntimeException('The owner account conflicts with an existing user.');
         }
 

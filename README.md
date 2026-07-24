@@ -55,7 +55,7 @@ composer require laravel/sanctum laravel/cashier laravel/socialite
 
 ## First-run web installation
 
-Deploy the repository with Composer dependencies installed, then point the web server document root at the `public/` directory. Do not expose the repository root directly.
+Deploy the repository with Composer dependencies installed. Prefer pointing the web server document root at the `public/` directory. For XAMPP subdirectory installs (for example `http://localhost/shipit`), the repository root includes an `index.php` and `.htaccess` front controller that boots Laravel and blocks direct access to sensitive paths — visit the folder URL and the installer will run.
 
 The web-server user must be able to write:
 
@@ -64,9 +64,17 @@ The web-server user must be able to write:
 - `storage/` and its subdirectories
 - `database/` when using SQLite
 
-Visit the deployed URL and follow the installer. Before accepting any configuration, the preflight checks PHP 8.3, required extensions, the selected PDO driver, and writable paths.
+Visit the deployed URL and follow the installer. Before accepting any configuration, the preflight checks PHP 8.3, required extensions, the selected PDO driver, and writable paths. Set **Site URL** to the public URL including any subdirectory (for example `http://localhost/shipit`).
 
 For MySQL/MariaDB, the supplied account needs permission to connect to the server, execute `CREATE DATABASE`, and create tables in the selected database. The database name is limited to letters, numbers, and underscores. For SQLite, the installer always uses `database/database.sqlite`; it does not accept an arbitrary filesystem path.
+
+### XAMPP (`http://localhost/shipit`)
+
+1. Use **PHP 8.3+** in XAMPP (Apache and CLI must both report 8.3 or newer).
+2. From the project folder run `composer install`.
+3. Ensure Apache `mod_rewrite` is enabled and `AllowOverride All` applies to `htdocs` (XAMPP default).
+4. Open [http://localhost/shipit](http://localhost/shipit) — you should be redirected to the installer (not a directory listing).
+5. Choose **MySQL / MariaDB** with host `127.0.0.1`, database `shipit`, user `root`, and an empty password (typical local XAMPP defaults), then create the owner account.
 
 Shipit uses **Laravel migrations**, not Flyway. The installer runs `php artisan migrate --force` and does not run `DatabaseSeeder`, so the development test account is not created.
 

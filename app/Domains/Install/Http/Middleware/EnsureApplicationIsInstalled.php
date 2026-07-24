@@ -29,6 +29,6 @@ class EnsureApplicationIsInstalled
             ], 503);
         }
 
-        return redirect('/install');
+        return redirect()->route('install.index');
     }
 }

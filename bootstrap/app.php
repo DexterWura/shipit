@@ -30,7 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified' => \App\Core\Auth\Middleware\EnsureEmailIsVerified::class,
         ]);
 
-        if (config('boilerplate.security.force_https')) {
+        // Use env() here — config() is not available during early artisan bootstraps (e.g. package:discover).
+        if (filter_var(env('FORCE_HTTPS', false), FILTER_VALIDATE_BOOLEAN)) {
             $middleware->trustProxies(at: '*');
         }
     })

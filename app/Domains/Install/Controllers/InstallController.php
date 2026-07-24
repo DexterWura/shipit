@@ -45,7 +45,7 @@ class InstallController
 
     private function installationFailure(InstallRequest $request, string $message): RedirectResponse
     {
-        return redirect('/install')
+        return redirect()->route('install.index')
             ->withInput($request->safe()->except([
                 'db_password',
                 'owner_password',
